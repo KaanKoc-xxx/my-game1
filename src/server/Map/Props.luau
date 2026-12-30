@@ -239,17 +239,21 @@ function Props.build(parent: Instance)
 	end
 
 	local placed = 0
+	local firstMeshId = ""
 	for _, folder in { sales, counterProps, storageProps, officeProps } do
 		for _, item in folder:GetChildren() do
 			if item:IsA("MeshPart") then
 				placed += 1
+				if firstMeshId == "" then
+					firstMeshId = tostring(item.MeshId)
+				end
 			end
 		end
 	end
 	if placed == 0 then
 		logWarn("[Props] StoreProps model found at " .. pathOf(model) .. " but no mesh part was placed.")
 	else
-		print("[Props] Placed " .. placed .. " StoreProps parts from " .. pathOf(model))
+		print("[Props] Placed " .. placed .. " StoreProps parts from " .. pathOf(model) .. " (first mesh id: " .. firstMeshId .. ")")
 	end
 end
 

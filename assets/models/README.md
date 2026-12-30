@@ -25,5 +25,10 @@ Rojo ignores this README.
 - If Studio asks you to publish the place before the import: use **File -> Publish to Roblox** once.
   The place owner owns the uploaded meshes.
 - If the imported model looks gray in Studio, the textures are missing. Tell Buffy.
+- **Gray boxes in Play instead of the model:** Roblox loads the part, but not the mesh file. Meshes uploaded by Import 3D are private to the place where you imported them. Check the Output line from `Props`: it shows the first mesh id.
+  1. Publish the place first: **File -> Publish to Roblox**. Give the experience a name, for example "The Last Shift".
+  2. Press Play again. If the model still shows as gray boxes, import the FBX again in this same place: **File -> Import 3D**, pick the same FBX, and wait for the upload.
+  3. Select the imported model in the Explorer, right-click it, click **Export Selection...**, and save it as `StoreProps.rbxm` again.
+  4. Replace `assets/models/StoreProps.rbxm` in the repo with the new file. Keep the part names (`Cube.xxx`, `Cylinder.xxx`). The game code needs no change.
 - Click **COPY CREDITS** on the Sketchfab download window and save the text in `CREDITS.md` at the repo root.
   Many free Sketchfab models need this credit.
