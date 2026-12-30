@@ -17,6 +17,8 @@ local Props = require(Map.Props)
 local Forecourt = require(Map.Forecourt)
 local Forest = require(Map.Forest)
 
+print("[THE LAST SHIFT] Building the map")
+
 -- Remove an older copy of the map, for example after a script reload.
 local oldMap = Workspace:FindFirstChild(GameInfo.MapName)
 if oldMap then

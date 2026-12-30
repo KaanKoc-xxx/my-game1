@@ -2,6 +2,7 @@
 -- StoreProps comes from the Sketchfab asset pack "[FREE] Store Props [Asset pack]" by SimplePolygon.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Theme = require(script.Parent.Theme)
 
@@ -63,10 +64,43 @@ local function place(
 	return part
 end
 
-function Props.build(parent: Instance)
+local function logWarn(message: string)
+	if warn then
+		warn(message)
+	else
+		print(message)
+	end
+end
+
+local function pathOf(item: Instance): string
+	local ok, path = pcall(function()
+		return item:GetFullName()
+	end)
+	return if ok then path else item.Name
+end
+
+-- The pack model normally sits at ReplicatedStorage.Assets.StoreProps.
+-- It can also sit nested deeper or elsewhere in the place, so look for one of its mesh parts.
+local function findModel(): Instance?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local model = assets and assets:FindFirstChild("StoreProps")
+	if model and model:FindFirstChild("Cube.058", true) then
+		return model
+	end
+	for _, root in { ReplicatedStorage, Workspace } do
+		for _, item in root:GetDescendants() do
+			if item ~= model and item:FindFirstChild("Cube.058", true) then
+				return item
+			end
+		end
+	end
+	return nil
+end
+
+function Props.build(parent: Instance)
+	local model = findModel()
 	if not model then
+		logWarn("[Props] StoreProps model not found. Check that ReplicatedStorage.Assets.StoreProps exists (assets/models/StoreProps.rbxm).")
 		return
 	end
 
@@ -76,11 +110,12 @@ function Props.build(parent: Instance)
 	local office = backRooms and backRooms:FindFirstChild("SecurityOffice")
 	local counter = store and store:FindFirstChild("CashierCounter")
 	if not (store and storage and office and counter) then
+		logWarn("[Props] Map folders are missing. StoreProps parts were not placed.")
 		return
 	end
 
 	local function tpl(name: string): BasePart?
-		local item = model:FindFirstChild(name)
+		local item = model:FindFirstChild(name, true)
 		if item and item:IsA("BasePart") then
 			return item
 		end
@@ -183,6 +218,20 @@ function Props.build(parent: Instance)
 	local keyboard = tpl("Cube.111")
 	if keyboard then
 		place(officeProps, keyboard, "OfficeKeyboard", 0.30, 10.9, DESK_TOP, 6.66, 90, PLASTIC_MID, Enum.Material.SmoothPlastic)
+	end
+
+	local placed = 0
+	for _, folder in { sales, counterProps, storageProps, officeProps } do
+		for _, item in folder:GetChildren() do
+			if item:IsA("MeshPart") then
+				placed += 1
+			end
+		end
+	end
+	if placed == 0 then
+		logWarn("[Props] StoreProps model found at " .. pathOf(model) .. " but no mesh part was placed.")
+	else
+		print("[Props] Placed " .. placed .. " StoreProps parts from " .. pathOf(model))
 	end
 end
 
