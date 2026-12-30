@@ -10,8 +10,6 @@ local BackRooms = {}
 local FY = Theme.FLOOR_Y
 local FLOOR_TOP = FY + 0.04 -- Top of the thin floor overlays in the back rooms.
 local C = Theme.Colors
-local CARDBOARD = Color3.fromRGB(128, 104, 74)
-local CARDBOARD_DARK = Color3.fromRGB(104, 84, 58)
 
 local function buildStorage(folder: Instance, ctx)
 	local storage = Instance.new("Folder")
@@ -30,8 +28,8 @@ local function buildStorage(folder: Instance, ctx)
 
 	-- Wooden pallet with boxes in the east corner, against the office divider.
 	Kit.box(storage, "Pallet", Vector3.new(2.8, 0.3, 2.6), Vector3.new(3.9, FLOOR_TOP + 0.15, 8.6), C.counterTop, Enum.Material.Wood)
-	Kit.box(storage, "PalletBox1", Vector3.new(1.3, 1.3, 1.2), Vector3.new(3.2, FLOOR_TOP + 0.3 + 0.65, 8.5), CARDBOARD, Enum.Material.SmoothPlastic)
-	Kit.box(storage, "PalletBox2", Vector3.new(1.3, 1.1, 1.2), Vector3.new(4.65, FLOOR_TOP + 0.3 + 0.55, 8.7), CARDBOARD_DARK, Enum.Material.SmoothPlastic)
+	Kit.box(storage, "PalletBox1", Vector3.new(1.3, 1.3, 1.2), Vector3.new(3.2, FLOOR_TOP + 0.3 + 0.65, 8.5), C.cardboard, Enum.Material.SmoothPlastic)
+	Kit.box(storage, "PalletBox2", Vector3.new(1.3, 1.1, 1.2), Vector3.new(4.65, FLOOR_TOP + 0.3 + 0.55, 8.7), C.cardboardDark, Enum.Material.SmoothPlastic)
 
 	-- One dying fluorescent tube.
 	Kit.fluorescent(ctx, {
@@ -65,28 +63,20 @@ local function buildOffice(folder: Instance, ctx)
 	Kit.box(office, "DeskLegRight", Vector3.new(0.25, 3.0, 2.3), Vector3.new(13.2, FLOOR_TOP + 1.5, 6.0), C.darkMetal, Enum.Material.Metal)
 
 	-- One old CRT monitor with a dim glowing screen. The second workstation is a StoreProps computer.
-	local monitors = {
-		{ x = 8.6, z = 5.7 },
-	}
-	local firstScreen = nil
-	for index, monitor in monitors do
-		Kit.box(office, "Monitor" .. index, Vector3.new(2.1, 1.7, 1.7), Vector3.new(monitor.x, deskTop + 0.85, monitor.z), C.coolerFrame, Enum.Material.SmoothPlastic)
-		local screen = Kit.box(office, "MonitorScreen" .. index, Vector3.new(1.55, 1.15, 0.05), Vector3.new(monitor.x, deskTop + 0.85, monitor.z + 0.875), C.lightMonitor, Enum.Material.Neon, {
-			transparency = 0.25,
-			canCollide = false,
-			canTouch = false,
-			castShadow = false,
-		})
-		if not firstScreen then
-			firstScreen = screen
-		end
-		Kit.box(office, "Keyboard" .. index, Vector3.new(1.8, 0.12, 0.5), Vector3.new(monitor.x, deskTop + 0.06, 6.9), C.darkMetal, Enum.Material.SmoothPlastic, {
-			canCollide = false,
-			canTouch = false,
-		})
-	end
-	-- Dim glow from the monitors.
-	Kit.pointLight(firstScreen :: BasePart, 0.6, 7, C.lightMonitor, false)
+	local monitorX, monitorZ = 8.6, 5.7
+	Kit.box(office, "Monitor", Vector3.new(2.1, 1.7, 1.7), Vector3.new(monitorX, deskTop + 0.85, monitorZ), C.coolerFrame, Enum.Material.SmoothPlastic)
+	local screen = Kit.box(office, "MonitorScreen", Vector3.new(1.55, 1.15, 0.05), Vector3.new(monitorX, deskTop + 0.85, monitorZ + 0.875), C.lightMonitor, Enum.Material.Neon, {
+		transparency = 0.25,
+		canCollide = false,
+		canTouch = false,
+		castShadow = false,
+	})
+	Kit.box(office, "Keyboard", Vector3.new(1.8, 0.12, 0.5), Vector3.new(monitorX, deskTop + 0.06, 6.9), C.darkMetal, Enum.Material.SmoothPlastic, {
+		canCollide = false,
+		canTouch = false,
+	})
+	-- Dim glow from the monitor.
+	Kit.pointLight(screen, 0.6, 7, C.lightMonitor, false)
 
 	-- Desk phone on the right side of the desk.
 	Kit.box(office, "DeskPhone", Vector3.new(0.8, 0.35, 0.7), Vector3.new(12.4, deskTop + 0.175, 6.85), C.darkMetal, Enum.Material.SmoothPlastic, {
