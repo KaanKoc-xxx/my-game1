@@ -203,20 +203,7 @@ local function buildCounter(parent)
 	-- Front panel strip on the customer side of the counter.
 	Kit.box(counter, "CounterStripe", Vector3.new(10.02, 0.35, 0.06), Vector3.new(11, FY + 1.1, counterZ + 1.03), C.counterTop, Enum.Material.SmoothPlastic, { canCollide = false, canTouch = false })
 
-	-- Cash register: drawer, base, monitor and keypad, stacked so nothing floats.
-	local reg = Instance.new("Folder")
-	reg.Name = "Register"
-	reg.Parent = counter
-	Kit.box(reg, "RegisterBase", Vector3.new(1.9, 0.4, 1.6), Vector3.new(13, topY + 0.2, counterZ), C.darkMetal, Enum.Material.SmoothPlastic)
-	Kit.box(reg, "RegisterDrawer", Vector3.new(1.7, 0.7, 1.4), Vector3.new(13, topY + 0.4 + 0.35, counterZ), C.coolerFrame, Enum.Material.SmoothPlastic)
-	Kit.box(reg, "RegisterMonitor", Vector3.new(1.7, 1.25, 0.3), Vector3.new(13, topY + 1.1 + 0.625, counterZ + 0.25), C.darkMetal, Enum.Material.SmoothPlastic)
-	Kit.box(reg, "RegisterScreen", Vector3.new(1.4, 0.9, 0.06), Vector3.new(13, topY + 1.725, counterZ + 0.43), Color3.fromRGB(110, 150, 140), Enum.Material.Neon, {
-		transparency = 0.2,
-		canCollide = false,
-		canTouch = false,
-		castShadow = false,
-	})
-	Kit.box(reg, "RegisterKeypad", Vector3.new(1.5, 0.12, 0.8), Vector3.new(13, topY + 0.06, counterZ + 0.7), C.darkMetal, Enum.Material.SmoothPlastic, { canCollide = false, canTouch = false })
+	-- The cash register is a StoreProps mesh now: see Props.luau.
 
 	-- Second, smaller terminal on the staff side.
 	Kit.box(counter, "SecondTerminalBase", Vector3.new(1.2, 0.3, 1.1), Vector3.new(10.0, topY + 0.15, counterZ + 0.5), C.darkMetal, Enum.Material.SmoothPlastic)
