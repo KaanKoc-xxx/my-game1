@@ -42,4 +42,21 @@ BackRooms.build(map, ctx)
 Forecourt.build(map, ctx)
 Forest.build(map)
 
+-- A default template Baseplate or spawn pad would fight with the map.
+-- Hide them so the station always looks right and every player spawns at StationSpawn.
+for _, item in Workspace:GetDescendants() do
+	if item:IsA("SpawnLocation") and not item:IsDescendantOf(map) then
+		item.Enabled = false
+		item.Transparency = 1
+		item.CanCollide = false
+		item.CanTouch = false
+		item.CastShadow = false
+	elseif item:IsA("BasePart") and item.Name == "Baseplate" and item.Parent == Workspace then
+		item.Transparency = 1
+		item.CanCollide = false
+		item.CanTouch = false
+		item.CastShadow = false
+	end
+end
+
 Lighting.startFlicker(ctx.flickers)
