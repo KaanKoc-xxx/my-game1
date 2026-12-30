@@ -1,4 +1,5 @@
--- Convenience store interior: floor tiles, shelves, products, coolers, cashier counter, lights.
+-- Convenience store interior: floor tiles, coolers, products, cashier counter, lights.
+-- The store shelving, cash register and counter products are StoreProps meshes: see Props.luau.
 
 local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
@@ -47,61 +48,6 @@ local function buildFloorTiles(parent)
 				canTouch = false,
 			})
 		end
-	end
-end
-
--- Gondola shelf with products on both sides.
-local function buildGondola(parent, name: string, centerX: number, centerZ: number, length: number, height: number, rng: Random)
-	local model = Instance.new("Folder")
-	model.Name = name
-	model.Parent = parent
-
-	Kit.box(model, "Base", Vector3.new(2.4, 0.5, length), Vector3.new(centerX, FY + 0.25, centerZ), C.shelfMetal, Enum.Material.Metal)
-	Kit.box(model, "Spine", Vector3.new(0.25, height, length), Vector3.new(centerX, FY + height / 2, centerZ), C.shelfMetal, Enum.Material.Metal)
-
-	local levels = { 0.95, 2.25, 3.55, 4.85 }
-	for _, level in levels do
-		for side = -1, 1, 2 do
-			local boardX = centerX + side * 0.675
-			local boardCenter = Vector3.new(boardX, FY + level - 0.06, centerZ)
-			Kit.box(model, "Shelf", Vector3.new(1.05, 0.12, length), boardCenter, C.shelfBoard, Enum.Material.Metal, { canCollide = false, canTouch = false })
-
-			-- Products sit on the top face of the board.
-			local top = FY + level
-			local z = centerZ - length / 2 + 0.6
-			while z < centerZ + length / 2 - 0.6 do
-				local itemWidth = rng:NextNumber(0.65, 1.0)
-				local itemHeight = rng:NextNumber(0.8, 1.5)
-				local itemDepth = rng:NextNumber(0.55, 0.85)
-				-- Some slots are empty: the store looks picked over.
-				if rng:NextNumber() > 0.3 then
-					local x = boardX + rng:NextNumber(-0.12, 0.12)
-					local color = PRODUCT_COLORS[rng:NextInteger(1, #PRODUCT_COLORS)]
-					Kit.box(model, "Product", Vector3.new(itemWidth, itemHeight, itemDepth), Vector3.new(x, top + itemHeight / 2, z), color, Enum.Material.SmoothPlastic, {
-						canCollide = false,
-						canTouch = false,
-					})
-				end
-				z += itemWidth + rng:NextNumber(0.15, 0.5)
-			end
-		end
-	end
-
-	-- A small price sign on top of the spine.
-	Kit.box(model, "TopSign", Vector3.new(0.15, 0.8, length * 0.5), Vector3.new(centerX, FY + height + 0.4, centerZ), C.counterTop, Enum.Material.SmoothPlastic, {
-		canCollide = false,
-		canTouch = false,
-	})
-	-- A few products that fell on the floor next to the shelf.
-	for _ = 1, 3 do
-		local side = if rng:NextNumber() < 0.5 then -1 else 1
-		local x = centerX + side * rng:NextNumber(1.7, 2.2)
-		local z = centerZ + rng:NextNumber(-length / 2 + 1, length / 2 - 1)
-		local color = PRODUCT_COLORS[rng:NextInteger(1, #PRODUCT_COLORS)]
-		Kit.box(model, "FallenProduct", Vector3.new(0.8, 0.55, 0.7), Vector3.new(x, FY + 0.05 + 0.275, z), color, Enum.Material.SmoothPlastic, {
-			canCollide = false,
-			canTouch = false,
-		})
 	end
 end
 
@@ -277,8 +223,7 @@ function Store.build(parent: Instance, ctx)
 	local rng = Random.new(4107)
 
 	buildFloorTiles(folder)
-	buildGondola(folder, "ShelfA", -9.5, 18.5, 9, 5.2, rng)
-	buildGondola(folder, "ShelfB", 9.0, 18.0, 8, 5.2, rng)
+	-- The aisle shelves and wall shelves are StoreProps meshes: see Props.luau.
 	buildCoolers(folder, rng)
 	buildCounter(folder)
 	buildSalePallet(folder)
