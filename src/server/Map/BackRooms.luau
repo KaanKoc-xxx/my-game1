@@ -10,11 +10,49 @@ local BackRooms = {}
 local FY = Theme.FLOOR_Y
 local FLOOR_TOP = FY + 0.04 -- Top of the thin floor overlays in the back rooms.
 local C = Theme.Colors
+local CARDBOARD = Color3.fromRGB(128, 104, 74)
+local CARDBOARD_DARK = Color3.fromRGB(104, 84, 58)
+
+-- Metal shelving unit with cardboard boxes, standing against the north wall.
+local function buildStorageShelf(parent, name: string, centerX: number, length: number, rng: Random)
+	local model = Instance.new("Folder")
+	model.Name = name
+	model.Parent = parent
+
+	local centerZ = 5.5
+	local height = 6
+	local postX = length / 2 - 0.1
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			Kit.box(model, "Post", Vector3.new(0.12, height, 0.12), Vector3.new(centerX + sx * postX, FY + height / 2, centerZ + sz * 0.59), C.darkMetal, Enum.Material.Metal)
+		end
+	end
+
+	local levels = { 0.35, 1.95, 3.55, 5.15 }
+	for _, level in levels do
+		Kit.box(model, "Board", Vector3.new(length, 0.1, 1.3), Vector3.new(centerX, FY + level - 0.05, centerZ), C.shelfBoard, Enum.Material.Metal)
+
+		local x = centerX - length / 2 + 0.55
+		while x < centerX + length / 2 - 0.55 do
+			if rng:NextNumber() > 0.2 then
+				local w = rng:NextNumber(0.9, 1.5)
+				local h = rng:NextNumber(0.8, 1.35)
+				local d = rng:NextNumber(0.8, 1.1)
+				local color = if rng:NextNumber() < 0.5 then CARDBOARD else CARDBOARD_DARK
+				Kit.box(model, "Box", Vector3.new(w, h, d), Vector3.new(x + w / 2, FY + level + h / 2, centerZ + rng:NextNumber(-0.08, 0.08)), color, Enum.Material.SmoothPlastic)
+				x += w + rng:NextNumber(0.15, 0.5)
+			else
+				x += 0.8
+			end
+		end
+	end
+end
 
 local function buildStorage(folder: Instance, ctx)
 	local storage = Instance.new("Folder")
 	storage.Name = "StorageRoom"
 	storage.Parent = folder
+	local rng = Random.new(8821)
 
 	-- Floor overlay: bare, dirty concrete.
 	Kit.box(storage, "StorageFloor", Vector3.new(23.15, 0.04, 5.9), Vector3.new(-5.825, FY + 0.02, 7.55), Color3.fromRGB(104, 104, 98), Enum.Material.Concrete, {
@@ -22,14 +60,19 @@ local function buildStorage(folder: Instance, ctx)
 		canTouch = false,
 	})
 
-	-- The tall metal racks along the north wall are StoreProps meshes: see Props.luau.
+	-- Shelving along the north wall.
+	buildStorageShelf(storage, "StorageShelfWest", -12.6, 8.4, rng)
+	buildStorageShelf(storage, "StorageShelfEast", -2.2, 9.2, rng)
 
-	-- The west corner holds a StoreProps corner shelf: see Props.luau.
+	-- Stacked boxes in the west corner, clear of the doorway path.
+	Kit.box(storage, "BoxStack1Bottom", Vector3.new(2.4, 2.0, 2.2), Vector3.new(-15.9, FLOOR_TOP + 1.0, 8.8), CARDBOARD, Enum.Material.SmoothPlastic)
+	Kit.box(storage, "BoxStack1Top", Vector3.new(2.0, 1.6, 1.8), Vector3.new(-16.0, FLOOR_TOP + 2.0 + 0.8, 8.75), CARDBOARD_DARK, Enum.Material.SmoothPlastic)
+	Kit.box(storage, "BoxSingle", Vector3.new(1.8, 1.4, 1.6), Vector3.new(-13.0, FLOOR_TOP + 0.7, 9.2), CARDBOARD, Enum.Material.SmoothPlastic)
 
 	-- Wooden pallet with boxes in the east corner, against the office divider.
 	Kit.box(storage, "Pallet", Vector3.new(2.8, 0.3, 2.6), Vector3.new(3.9, FLOOR_TOP + 0.15, 8.6), C.counterTop, Enum.Material.Wood)
-	Kit.box(storage, "PalletBox1", Vector3.new(1.3, 1.3, 1.2), Vector3.new(3.2, FLOOR_TOP + 0.3 + 0.65, 8.5), C.cardboard, Enum.Material.SmoothPlastic)
-	Kit.box(storage, "PalletBox2", Vector3.new(1.3, 1.1, 1.2), Vector3.new(4.65, FLOOR_TOP + 0.3 + 0.55, 8.7), C.cardboardDark, Enum.Material.SmoothPlastic)
+	Kit.box(storage, "PalletBox1", Vector3.new(1.3, 1.3, 1.2), Vector3.new(3.2, FLOOR_TOP + 0.3 + 0.65, 8.5), CARDBOARD, Enum.Material.SmoothPlastic)
+	Kit.box(storage, "PalletBox2", Vector3.new(1.3, 1.1, 1.2), Vector3.new(4.65, FLOOR_TOP + 0.3 + 0.55, 8.7), CARDBOARD_DARK, Enum.Material.SmoothPlastic)
 
 	-- One dying fluorescent tube.
 	Kit.fluorescent(ctx, {
@@ -62,21 +105,30 @@ local function buildOffice(folder: Instance, ctx)
 	Kit.box(office, "DeskLegLeft", Vector3.new(0.25, 3.0, 2.3), Vector3.new(7.2, FLOOR_TOP + 1.5, 6.0), C.darkMetal, Enum.Material.Metal)
 	Kit.box(office, "DeskLegRight", Vector3.new(0.25, 3.0, 2.3), Vector3.new(13.2, FLOOR_TOP + 1.5, 6.0), C.darkMetal, Enum.Material.Metal)
 
-	-- One old CRT monitor with a dim glowing screen. The second workstation is a StoreProps computer.
-	local monitorX, monitorZ = 8.6, 5.7
-	Kit.box(office, "Monitor", Vector3.new(2.1, 1.7, 1.7), Vector3.new(monitorX, deskTop + 0.85, monitorZ), C.coolerFrame, Enum.Material.SmoothPlastic)
-	local screen = Kit.box(office, "MonitorScreen", Vector3.new(1.55, 1.15, 0.05), Vector3.new(monitorX, deskTop + 0.85, monitorZ + 0.875), C.lightMonitor, Enum.Material.Neon, {
-		transparency = 0.25,
-		canCollide = false,
-		canTouch = false,
-		castShadow = false,
-	})
-	Kit.box(office, "Keyboard", Vector3.new(1.8, 0.12, 0.5), Vector3.new(monitorX, deskTop + 0.06, 6.9), C.darkMetal, Enum.Material.SmoothPlastic, {
-		canCollide = false,
-		canTouch = false,
-	})
-	-- Dim glow from the monitor.
-	Kit.pointLight(screen, 0.6, 7, C.lightMonitor, false)
+	-- Two old CRT monitors with dim glowing screens.
+	local monitors = {
+		{ x = 8.6, z = 5.7 },
+		{ x = 10.9, z = 5.75 },
+	}
+	local firstScreen = nil
+	for index, monitor in monitors do
+		Kit.box(office, "Monitor" .. index, Vector3.new(2.1, 1.7, 1.7), Vector3.new(monitor.x, deskTop + 0.85, monitor.z), C.coolerFrame, Enum.Material.SmoothPlastic)
+		local screen = Kit.box(office, "MonitorScreen" .. index, Vector3.new(1.55, 1.15, 0.05), Vector3.new(monitor.x, deskTop + 0.85, monitor.z + 0.875), C.lightMonitor, Enum.Material.Neon, {
+			transparency = 0.25,
+			canCollide = false,
+			canTouch = false,
+			castShadow = false,
+		})
+		if not firstScreen then
+			firstScreen = screen
+		end
+		Kit.box(office, "Keyboard" .. index, Vector3.new(1.8, 0.12, 0.5), Vector3.new(monitor.x, deskTop + 0.06, 6.9), C.darkMetal, Enum.Material.SmoothPlastic, {
+			canCollide = false,
+			canTouch = false,
+		})
+	end
+	-- Dim glow from the monitors.
+	Kit.pointLight(firstScreen :: BasePart, 0.6, 7, C.lightMonitor, false)
 
 	-- Desk phone on the right side of the desk.
 	Kit.box(office, "DeskPhone", Vector3.new(0.8, 0.35, 0.7), Vector3.new(12.4, deskTop + 0.175, 6.85), C.darkMetal, Enum.Material.SmoothPlastic, {
