@@ -33,6 +33,8 @@ Theme.Colors = {
 	shelfBoard = Color3.fromRGB(124, 126, 122),
 	counterBody = Color3.fromRGB(62, 86, 82),
 	counterTop = Color3.fromRGB(148, 143, 128),
+	cardboard = Color3.fromRGB(128, 104, 74),
+	cardboardDark = Color3.fromRGB(104, 84, 58),
 	coolerFrame = Color3.fromRGB(46, 50, 52),
 
 	-- Forecourt

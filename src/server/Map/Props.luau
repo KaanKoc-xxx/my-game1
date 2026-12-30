@@ -14,8 +14,6 @@ local STORAGE_WALL_Z = 4.6 -- Inner face of the storage room's north wall.
 local COUNTER_TOP = FY + 3.6 -- 4.2
 local DESK_TOP = FY + 3.29 -- 3.89
 
-local CARDBOARD = Color3.fromRGB(128, 104, 74)
-local CARDBOARD_DARK = Color3.fromRGB(104, 84, 58)
 local PLASTIC_DARK = Color3.fromRGB(46, 50, 52)
 local PLASTIC_MID = Color3.fromRGB(74, 78, 80)
 local BOTTLE_WHITE = Color3.fromRGB(196, 192, 178)
@@ -45,7 +43,7 @@ local function place(
 	material: Enum.Material,
 	collide: boolean?
 ): MeshPart
-	local part = template:Clone()
+	local part = template:Clone() :: MeshPart
 	part.Name = name
 	part.Anchored = true
 	part.Size = template.Size * scale
@@ -151,8 +149,8 @@ function Props.build(parent: Instance)
 			place(storageProps, template, name, scale, x, FY, STORAGE_WALL_Z + depth / 2, 90, C.shelfMetal, Enum.Material.Metal)
 		end
 	end
-	wallRackTpl("Cube.090", "RackWest", 0.30, -13.0)
-	wallRackTpl("Cube.088", "RackMid", 0.30, -7.6)
+	wallRackTpl("Cube.090", "RackWest", 0.30, -14.3)
+	wallRackTpl("Cube.088", "RackMid", 0.30, -9.45)
 	wallRackTpl("Cube.098", "RackEast", 0.30, -0.9)
 	wallRackTpl("Cube.050", "RackCorner", 0.30, 3.65)
 
@@ -160,20 +158,20 @@ function Props.build(parent: Instance)
 	local closedTall = tpl("Cube.121")
 	local stackTop = FY
 	if closedTall then
-		place(storageProps, closedTall, "BoxClosedTall", boxScale, -1.6, FY, 8.8, 0, CARDBOARD, Enum.Material.SmoothPlastic)
+		place(storageProps, closedTall, "BoxClosedTall", boxScale, -1.6, FY, 8.8, 0, C.cardboard, Enum.Material.SmoothPlastic)
 		stackTop = FY + closedTall.Size.Y * boxScale
 	end
 	local closedLow = tpl("Cube.120")
 	if closedLow then
-		place(storageProps, closedLow, "BoxClosedLow", boxScale, -1.6, stackTop, 8.8, 0, CARDBOARD_DARK, Enum.Material.SmoothPlastic)
+		place(storageProps, closedLow, "BoxClosedLow", boxScale, -1.6, stackTop, 8.8, 0, C.cardboardDark, Enum.Material.SmoothPlastic)
 	end
 	local openBox = tpl("Cube.122")
 	if openBox then
-		place(storageProps, openBox, "BoxOpen", boxScale, -10.6, FY, 8.4, 0, CARDBOARD_DARK, Enum.Material.SmoothPlastic)
+		place(storageProps, openBox, "BoxOpen", boxScale, -10.6, FY, 8.4, 0, C.cardboardDark, Enum.Material.SmoothPlastic)
 	end
 	local labeledBox = tpl("Cube.100")
 	if labeledBox then
-		place(storageProps, labeledBox, "BoxLabeled", boxScale, 0.9, FY, 8.3, 0, CARDBOARD, Enum.Material.SmoothPlastic)
+		place(storageProps, labeledBox, "BoxLabeled", boxScale, 0.9, FY, 8.3, 0, C.cardboard, Enum.Material.SmoothPlastic)
 	end
 
 	-- Security office: flat computer and keyboard on the desk. The old CRT monitor stays on the left.
