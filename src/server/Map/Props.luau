@@ -1,5 +1,7 @@
 -- Places the StoreProps model (from ReplicatedStorage.Assets) into the map.
 -- StoreProps comes from the Sketchfab asset pack "[FREE] Store Props [Asset pack]" by SimplePolygon.
+-- The pack is the store shelving (aisle islands, wall shelves, cabinet shelf), the cash register,
+-- bottles and cans, the storage racks and boxes, and the office computer and keyboard.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -122,27 +124,41 @@ function Props.build(parent: Instance)
 		return nil
 	end
 
-	-- Sales floor: a wall rack and slat shelves along the walls, clear of the doors and windows.
+	-- Sales floor: the pack's aisle shelves and wall shelves are the store shelving.
 	local sales = subfolder(store, "StoreProps")
 
+	local doubleShelf = tpl("Cube.054") -- double-sided island shelf, one module
+	local longDoubleShelf = tpl("Cube.056") -- double-sided island shelf, two modules
+	if doubleShelf and longDoubleShelf then
+		local s = 0.34
+		-- Left aisle at x = -9.5: a long island and a short island end to end.
+		place(sales, longDoubleShelf, "AisleLeftBack", s, -9.5, FY, 16.2, 0, C.shelfMetal, Enum.Material.Metal)
+		place(sales, doubleShelf, "AisleLeftFront", s, -9.5, FY, 21.0, 0, C.shelfMetal, Enum.Material.Metal)
+		-- Right aisle at x = 9.0: a long island, with free floor around it for the counter lane.
+		place(sales, longDoubleShelf, "AisleRightBack", s, 9.0, FY, 16.2, 0, C.shelfMetal, Enum.Material.Metal)
+	end
+
+	-- Wall shelves: backs against the partition (z = 11) and the east wall (x = 17.4).
 	local wallRack = tpl("Cube.058")
 	if wallRack then
-		place(sales, wallRack, "EastWallRack", 0.32, 16.72, FY, 17.6, 0, C.shelfMetal, Enum.Material.Metal)
-		-- Turned 90 degrees so its back stands against the partition wall.
 		local depth = wallRack.Size.X * 0.32
 		place(sales, wallRack, "NorthWallRack", 0.32, -13.0, FY, 11.0 + depth / 2, 90, C.shelfMetal, Enum.Material.Metal)
+		place(sales, wallRack, "EastWallRack", 0.32, 17.4 - depth / 2, FY, 16.0, 0, C.shelfMetal, Enum.Material.Metal)
 	end
 
-	local slatShelf = tpl("Cube.055")
-	if slatShelf then
-		local depth = slatShelf.Size.X * 0.36
-		place(sales, slatShelf, "NorthSlatShelfLeft", 0.36, 2.6, FY, 11.0 + depth / 2, 90, C.shelfMetal, Enum.Material.Metal)
-		place(sales, slatShelf, "NorthSlatShelfRight", 0.36, 5.2, FY, 11.0 + depth / 2, 90, C.shelfMetal, Enum.Material.Metal)
+	local narrowShelf = tpl("Cube.057")
+	if narrowShelf then
+		place(sales, narrowShelf, "NorthNarrowShelf", 0.32, -9.3, FY, 11.0 + narrowShelf.Size.X * 0.32 / 2, 90, C.shelfMetal, Enum.Material.Metal)
 	end
 
-	local slatShelfLong = tpl("Cube.059")
-	if slatShelfLong then
-		place(sales, slatShelfLong, "EastSlatShelf", 0.36, 17.4 - slatShelfLong.Size.X * 0.36 / 2, FY, 22.3, 0, C.shelfMetal, Enum.Material.Metal)
+	local longWallShelf = tpl("Cube.051")
+	if longWallShelf then
+		place(sales, longWallShelf, "NorthLongShelf", 0.32, 2.5, FY, 11.0 + longWallShelf.Size.X * 0.32 / 2, 90, C.shelfMetal, Enum.Material.Metal)
+	end
+
+	local cabinetShelf = tpl("Cube.052")
+	if cabinetShelf then
+		place(sales, cabinetShelf, "EastCabinetShelf", 0.32, 17.4 - cabinetShelf.Size.X * 0.32 / 2, FY, 19.2, 0, C.shelfMetal, Enum.Material.Metal)
 	end
 
 	-- Cash register and small products on the counter top.
@@ -155,7 +171,7 @@ function Props.build(parent: Instance)
 
 	local bottles = {
 		{ from = "Cylinder.072", name = "BottleTall", x = 10.86, color = BOTTLE_WHITE },
-		{ from = "Cylinder.075", name = "BottleGreen", x = 11.22, color = BOTTLE_GREEN },
+		{ from = "Cylinder.075", name = "MilkCarton", x = 11.22, color = BOTTLE_GREEN },
 		{ from = "Cylinder.074", name = "BottleRed", x = 11.55, color = BOTTLE_RED },
 		{ from = "Cylinder.073", name = "CanBlue", x = 11.88, color = BOTTLE_BLUE },
 		{ from = "Cylinder.076", name = "CanWhite", x = 12.18, color = BOTTLE_WHITE },
@@ -187,26 +203,28 @@ function Props.build(parent: Instance)
 	wallRackTpl("Cube.090", "RackWest", 0.30, -14.3)
 	wallRackTpl("Cube.088", "RackMid", 0.30, -9.45)
 	wallRackTpl("Cube.098", "RackEast", 0.30, -0.9)
-	wallRackTpl("Cube.050", "RackCorner", 0.30, 3.65)
+	wallRackTpl("Cube.099", "RackCorner", 0.30, 3.65)
 
 	local boxScale = 0.45
-	local closedTall = tpl("Cube.121")
-	local stackTop = FY
-	if closedTall then
-		place(storageProps, closedTall, "BoxClosedTall", boxScale, -1.6, FY, 8.8, 0, C.cardboard, Enum.Material.SmoothPlastic)
-		stackTop = FY + closedTall.Size.Y * boxScale
-	end
+	-- A closed low box on the floor with a closed carton on top of it.
 	local closedLow = tpl("Cube.120")
+	local stackTop = FY
 	if closedLow then
-		place(storageProps, closedLow, "BoxClosedLow", boxScale, -1.6, stackTop, 8.8, 0, C.cardboardDark, Enum.Material.SmoothPlastic)
+		place(storageProps, closedLow, "BoxClosedLow", boxScale, -1.6, FY, 8.8, 0, C.cardboard, Enum.Material.SmoothPlastic)
+		stackTop = FY + closedLow.Size.Y * boxScale
 	end
-	local openBox = tpl("Cube.122")
+	local carton = tpl("Cube.100")
+	if carton then
+		place(storageProps, carton, "BoxCartonTop", boxScale, -1.6, stackTop, 8.8, 0, C.cardboardDark, Enum.Material.SmoothPlastic)
+	end
+	-- An open box with flaps, and a display tray on the floor.
+	local openBox = tpl("Cube.121")
 	if openBox then
-		place(storageProps, openBox, "BoxOpen", boxScale, -10.6, FY, 8.4, 0, C.cardboardDark, Enum.Material.SmoothPlastic)
+		place(storageProps, openBox, "BoxOpenFlaps", boxScale, -10.6, FY, 8.4, 0, C.cardboard, Enum.Material.SmoothPlastic)
 	end
-	local labeledBox = tpl("Cube.100")
-	if labeledBox then
-		place(storageProps, labeledBox, "BoxLabeled", boxScale, 0.9, FY, 8.3, 0, C.cardboard, Enum.Material.SmoothPlastic)
+	local tray = tpl("Cube.122")
+	if tray then
+		place(storageProps, tray, "DisplayTray", boxScale, 0.9, FY, 8.3, 0, C.cardboardDark, Enum.Material.SmoothPlastic)
 	end
 
 	-- Security office: flat computer and keyboard on the desk. The old CRT monitor stays on the left.
