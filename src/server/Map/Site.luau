@@ -10,8 +10,8 @@ function Site.build(parent: Instance)
 	folder.Name = "Site"
 	folder.Parent = parent
 
-	-- Ground under everything. The top of the ground is y = 0.
-	Kit.box(folder, "Ground", Vector3.new(460, 2, 460), Vector3.new(0, -1, 25), Theme.Colors.grass, Enum.Material.Grass)
+	-- Ground under everything. The top is y = 0.05, just above Roblox's default baseplate.
+	Kit.box(folder, "Ground", Vector3.new(460, 2, 460), Vector3.new(0, -0.95, 25), Theme.Colors.grass, Enum.Material.Grass)
 
 	-- Parking lot: x -42..42, z 27..64. It touches the road at z = 64.
 	Kit.box(folder, "ParkingAsphalt", Vector3.new(84, 0.4, 37), Vector3.new(0, 0, 45.5), Theme.Colors.asphalt, Enum.Material.Asphalt)

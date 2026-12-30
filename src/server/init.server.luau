@@ -5,13 +5,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local GameInfo = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameInfo"))
-local Lighting = require(script.Lighting)
-local Site = require(script.Site)
-local Building = require(script.Building)
-local Store = require(script.Store)
-local BackRooms = require(script.BackRooms)
-local Forecourt = require(script.Forecourt)
-local Forest = require(script.Forest)
+
+-- Rojo puts the modules of src/server/Map inside a Folder named "Map" under this script.
+local Map = script:WaitForChild("Map")
+local Lighting = require(Map.Lighting)
+local Site = require(Map.Site)
+local Building = require(Map.Building)
+local Store = require(Map.Store)
+local BackRooms = require(Map.BackRooms)
+local Forecourt = require(Map.Forecourt)
+local Forest = require(Map.Forest)
 
 -- Remove an older copy of the map, for example after a script reload.
 local oldMap = Workspace:FindFirstChild(GameInfo.MapName)
